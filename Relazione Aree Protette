@@ -1,0 +1,1042 @@
+
+
+
+
+Laboratorio Basi di Dati 2024/2025
+Progetto: Aree protette italiane
+
+Livia Bejko
+
+
+
+
+Contenuti:
+
+Progettazione Concettuale	2
+1.1 Requisiti iniziali	3
+1.2 Glossario dei termini	4
+1.3 Requisiti rivisti e strutturati in gruppi di frasi omogenee	5
+1.4 Schema E-R + Business Rules	10
+Progettazione Logica	13
+2.1 Tavola dei Volumi	13
+2.2 Tavola delle Operazioni	15
+2.3 Ristrutturazione dello schema E-R	15
+2.3.1 Analisi delle ridondanze	15
+2.3.2 Eliminazione delle generalizzazioni	17
+2.3.3. Eventuale partizionamento/accorpamento di entità e associazioni (con motivazione delle scelte effettuate)	18
+2.3.4. Eventuale eliminazione degli attributi composti e degli attributi multivalore	18
+2.3.5. Eventuale scelta degli identificatori principali (con motivazione delle scelte effettuate)	18
+2.4. Schema E-R ristrutturato + business rules	19
+2.5. Schema relazionale (con indicazione dei vincoli di integrità referenziale)	22
+Implementazione	25
+3.1 DDL di Creazione dei Database	25
+3.2. DML di popolamento di tutte le tabelle del database	36
+3.3. Operazione di cancellazione e modifica	45
+
+
+
+
+
+
+
+Progettazione Concettuale
+
+1.1 Requisiti iniziali
+Si vuol realizzare un sistema che raccoglie e organizza tutte le informazioni relative alle aree protette italiane, offrendo una panoramica completa e dettagliata, e fornendo strumenti utili per la pianificazione di visite, la gestione delle aree stesse e dei servizi forniti.
+Per ogni parco, il sistema memorizza dettagli come il codice identificativo, il nome, la regione in cui si trova, la tipologia (ad esempio, parco nazionale o riserva naturale), l'ente che la gestisce, il provvedimento che ne ha sancito l'istituzione, le superfici terrestre e marina, i chilometri di costa e altre informazioni utili.
+Le aree protette sono classificate in base al tipo, seguendo la classificazione ufficiale (https://www.mase.gov.it/pagina/classificazione-delle-aree-naturali-protette).
+Inoltre, sul sito sono rappresentate come suddivise per regione. Alcuni parchi partecipano a programmi di certificazione come la Carta Europea del Turismo Sostenibile (CETS), che promuove pratiche turistiche rispettose dell'ambiente e del patrimonio naturale.
+Ogni sezione del sito dedicata ad una specifica area protetta ha una pagina dedicata alle ultime notizie, complete di data, foto e testo, per tenere aggiornati gli utenti su eventi e novità.
+Per chi desidera visitare l'area, il sistema deve fornire informazioni sui centri visita sufficienti per facilitare l’organizzazione di visite e percorsi. Questo è un esempio.
+ 
+Per chi cerca un posto dove alloggiare, il sistema elenca le strutture ricettive nelle vicinanze, fornendo dettagli su nome, indirizzo, contatti, servizi offerti, trattamenti disponibili ed eventuali impegni ecologici. Alcune di queste strutture sono attrezzate per ospitare scuole o gruppi e dispongono di parcheggi adeguati. Inoltre, alcune aderiscono alla Carta Europea del Turismo Sostenibile, garantendo un'esperienza rispettosa dell'ambiente.
+Per gli appassionati di escursioni, il sistema descrive vari tragitti con informazioni su segnaletica, punto di partenza, modalità di percorrenza (a piedi, in bici, a cavallo), livello di difficoltà, tempo stimato di percorrenza e una lista di guide autorizzate con relative valutazioni.
+I visitatori possono registrarsi sul sito creando un profilo con username e password, che permette loro di inviare richieste di prenotazione alle strutture ricettive, specificando le date di soggiorno e il numero di ospiti. Le strutture ricevono queste richieste e, dopo aver verificato la disponibilità, possono accettarle o meno.
+Il sistema tiene traccia dei dati relativi alle presenze di ogni area protetta, registrando orari di entrata e uscita, tipologia di utente (senior, bambini, gruppi scolastici, altri gruppi), itinerari percorsi e feedback sotto forma di valutazioni a stelle per ogni percorso. Il sistema consente ad ogni visitatore di esprimere un giudizio (in stelle), che aggiorna la valutazione degli itinerari, e di lasciare un commento. Inoltre, conserva i commenti postati sul sito del parco e le valutazioni date alle guide.
+Il sistema permette di prenotare visite guidate in orari specifici con delle guide abilitate i cui estremi (licenze, itinerari disponibili per ciascuna guida, valutazioni da parte degli utenti passati, e calendario con le loro disponibilità) sono resi disponibili agli operatori turistici ed ai visitatori. Ogni itinerario può essere associato a una o più guide abilitate, e il sistema mantiene un registro aggiornato delle guide disponibili in ogni momento. Nella pagina degli itinerari, viene mostrato il numero di guide abilitate e il numero di quelle disponibili.
+Per quanto riguarda le visite guidate, il sistema organizza un numero definito di tour programmati per ogni itinerario, ciascuno con un numero massimo di partecipanti, uno stato attuale e una guida assegnata tra quelle abilitate. I gestori del parco possono consultare uno storico delle visite effettuate in ogni anno, utile per analisi di mercato e miglioramento dei servizi offerti.
+
+
+
+
+
+
+
+
+1.2 Glossario dei termini
+Termine	Descrizione	Sinonimi	Collegamenti
+Area protetta	L’area protetta dalla legge italiana, è visiatata da visitatori; può avere tragitti; può essere vicina a uno o piu’ alloggi	Parco	Alloggio, Visitatore
+Alloggio	Posto vicino alle aree protette, prenotabile dai visitatori utenti per alloggiare	Struttura ricettiva	Utente, Visitatore, Area protetta
+Tragitto	Strada fisica attraverso l’area protetta che può essere percorsa dai visitatori	Itinerario, percorso	Utente, Guida, Visitatore, Feedback, Tour
+Visitatore	Persona fisica, reale che visita l’area protetta, che può percorrere un tragitto, con o senza guida. Può essere piu’ di 1 [see the type of user]	Presenza, utente	Utente, Feedback, Tragitto, Guida, Tour
+User	Visitatore che sceglie di registarsi online nella pagina dell’area protetta per prenotare un alloggio		Visitatore, Alloggio
+Guida	Persona specializzata ad accompagnare visitatori e SPIEGARE DETTAGLI di uno o piu’ tragitti di un area protetta		Visitatore, Feedback, Tragitto, Tour
+Feedback	Valutazione numerica da 1 a 5 (e commento testuale opzionale) del servizio da parte del visitatore per il tragitto o la guida	Valutazione	Visitatore, Tragitto, Guida
+Tour	Camminata prenotata di un tragitto con una delle guide autorizzate per questo tragitto, in un determinato giorno e slot di tempo	Visita guidata	Tragitto, Guida, Visitatore
+
+1.3 Requisiti rivisti e strutturati in gruppi di frasi omogenee
+Si vuol realizzare un sistema che raccoglie tutte le informazioni relative alle aree protette italiane, la loro gestione e dei servizi forniti, la pianificazione di visite nelle aree.
+Per ogni area protetta, il sistema memorizza il codice identificativo, il nome, la regione, la tipologia (parchi nazionali, parchi naturali regionali e interregionali, riserve naturali, zone umide di interesse internazionale, altre aree naturali protette, aree di reperimento terrestri e marine), l'ente gestore, il provvedimento rispettivo, la superficie terrestre, la superficie marina, i chilometri di costa, 0 o 1 nota, se hanno la certificazione CETS o meno.
+Per ogni area protetta rappresentiamo anche le notizie a riguardo, complete di data, foto e testo; gli orari di apertura e il costo dei biglietti.
+Per ogni alloggio vicino alle aree protette, rappresentiamo il nome, indirizzo, 1 o piu’ contatti, servizi offerti, trattamenti disponibili, 0 o piu’ impegni ecologici se possono ospitare gruppi o meno, se hanno CETS o meno.
+Per ogni tragitto di un’area protetta, rappresentiamo la segnaletica, punto di partenza, modalità di percorrenza (a piedi, in bici, a cavallo), livello di difficoltà, tempo stimato di percorrenza, la media di valutazioni numeriche dai feedback dei visitatori, i commenti dai feedback dei visitatori, una lista di guide autorizzate per il tragitto con le rispettive feedback.
+I visitatori si possono registrare sul sito, diventando user.
+Per ogni user, rappresentiamo il username e password. Il user manda 0 o piu’ richieste di prenotazione all’alloggio. Nella richiesta specifica le date di soggiorno e il numero di ospiti. L’alloggio può rispondere sì/no.
+Per ogni visitatore di un’area protetta, rappresentiamo il numero del ticket, la data e l’orario di entrata e uscita, tipologia (senior, bambini, gruppi scolastici, altri gruppi), 0 o piu’ tragitti percorsi.
+Ogni visitatore può lasciare 0 o piu’ feedback.
+Per i feedback, rappresentiamo il visitatore che lo ha scritto, la data e ora di scrittura, la valutazione numerica 1-5 e 0 o 1 commento. Il visitatore può scrivere 0 o 1 feedback per il tragitto che ha percorso. Il visitatore può scrivere 0 o 1 feedback per la guida che lo ha accompagnato durante il tragitto che ha percorso.
+Per ogni guida, rappresentiamo il codice fiscale, 1 o piu’ licenze, i tragitti per cui è abilitata, feedback dai visitatori passati, il calendario con le sue disponibilità.
+Ogni tragitto è associato a 1 o più guide abilitate.
+Per ogni tragitto, rappresentiamo il numero delle guide abilitate per quel tragitto e il numero di quelle disponibili.
+Il sistema mantiene un registro aggiornato delle guide disponibili in ogni momento.
+Un visitatore prenota 0 o piu’ tour.
+Per ogni tragitto c’è un numero definito di tour programmati.
+Per ogni tour, rappresentiamo l’orario di inizio prenotato, il tragitto, il massimo di partecipanti, la guida assegnata tra quelle abilitate per il tragitto, il costo del biglietto del tour.
+Per ogni tour reale, rappresentiamo lo stato attuale.
+Viene tenuto uno storico delle visite effettuate in ogni anno.
+NOTE: Aggiunto CodiceFiscale negli attributi della Guida siccome nessun attributo (o gruppo di attributi) dati dal testo poteva identificare solo una guida, quindi non poteva essere un’identificatore. Dalle conoscenze del mondo reale, sappiamo che il codice fiscale è unico per ciascuna persona.
+Aggiunto NrTicket per Visitatore perché nessun attributo (o gruppo di attributi) dati dal testo poteva identificare solo una visitatore, quindi non poteva essere un’identificatore. Non ho potuto utilizzare il codice fiscale come identificatore (come precedentemente per le guide), siccome l’entità Visitatore può essere anche di tipo “gruppo scolastico” o “altro gruppo” e ciascuna persona nel gruppo ha un codice fiscale diverso dall’altro.
+
+
+
+Frasi di carattere generale:
+	Si vuol realizzare un sistema che raccoglie tutte le informazioni relative alle aree protette italiane, la loro gestione e dei servizi forniti, la pianificazione di visite nelle aree.
+	Viene tenuto uno storico delle visite effettuate ogni anno.
+
+Frasi relative alle aree protette:
+	Per ogni area protetta, il sistema memorizza il codice identificativo, il nome, la regione, la tipologia (parchi nazionali, parchi naturali regionali e interregionali, riserve naturali, zone umide di interesse internazionale, altre aree naturali protette, aree di reperimento terrestri e marine), l'ente gestore, il provvedimento rispettivo, la superficie terrestre, la superficie marina, i chilometri di costa, 0 o 1 nota, se hanno la certificazione CETS o meno.
+	Per ogni area protetta rappresentiamo anche le notizie a riguardo, complete di data, foto e testo; gli orari di apertura e il costo dei biglietti.
+
+Frasi relative agli alloggi:
+	Per ogni alloggio vicino alle aree protette, rappresentiamo il nome, indirizzo, 1 o piu’ contatti, servizi offerti, trattamenti disponibili, 0 o piu’ impegni ecologici se possono ospitare gruppi o meno, se hanno CETS o meno.
+
+Frasi relative ai tragitti:
+	Per ogni tragitto di un’area protetta, rappresentiamo la segnaletica, punto di partenza, modalità di percorrenza (a piedi, in bici, a cavallo), livello di difficoltà, tempo stimato di percorrenza, la media di valutazioni numeriche dai feedback dei visitatori, i commenti dai feedback dei visitatori, una lista di guide abilitate per il tragitto con le rispettive feedback.
+	Ogni tragitto è associato a 1 o più guide abilitate.
+	Per ogni tragitto, rappresentiamo il numero delle guide abilitate per quel tragitto e il numero di quelle disponibili.
+	Per ogni tragitto c’è un numero definito di tour programmati.
+
+Frasi relative agli user:
+	Per ogni user, rappresentiamo il username e password. Il user manda 0 o piu’ richieste di prenotazione all’alloggio. Nella richiesta specifica le date di soggiorno e il numero di ospiti. L’alloggio può rispondere sì/no.
+
+Frasi relative ai visitatori:
+	I visitatori si possono registrare sul sito, diventando user.
+	Per ogni visitatore di un’area protetta, rappresentiamo il numero del ticket, la data e l’orario di entrata e uscita, tipologia (senior, bambini, gruppi scolastici, altri gruppi), 0 o piu’ tragitti percorsi.
+	Ogni visitatore può lasciare 0 o piu’ feedback.
+	Un visitatore prenota 0 o piu’ tour.
+
+Frasi relative ai feedback:
+	Per i feedback, rappresentiamo il visitatore che lo ha scritto, la data e ora di scrittura, la valutazione numerica 1-5 e 0 o 1 commento.
+	Il visitatore può scrivere 0 o 1 feedback per il tragitto che ha percorso.
+	Il visitatore può scrivere 0 o 1 feedback per la guida che lo ha accompagnato durante il tragitto che ha percorso.
+
+Frasi relative alle guide:
+	Per ogni guida abilitata, rappresentiamo il codice fiscale, 1 o piu’ licenze, i tragitti per cui è abilitata, feedback dai visitatori passati, il calendario con le sue disponibilità.
+	Il sistema registra le guide disponibili in ogni momento.
+
+
+Frasi relative ai tour:
+	Per ogni tour, rappresentiamo l’orario di inizio prenotato, il tragitto, il massimo di partecipanti, la guida assegnata tra quelle abilitate per il tragitto, il costo del biglietto del tour.
+
+Frasi relative ai tour reali:
+	Per ogni tour reale, rappresentiamo lo stato attuale.
+
+
+1.4 Schema E-R + Business Rules
+ 
+Business Rules:
+Di integrità:
+AreaProtetta.SuperficieTerrestre >= 0.
+AreaProtetta. SuperficieMarina >= 0.
+AreaProtetta.kmCosta >= 0.
+AreaProtetta.kmCosta è espressa in km.
+AreaProtetta.Tipologia può contenere solo i valori: “parco nazionale”, “parco naturale regionale”, “parco naturale interregionale”, “riserva naturale”, “zona umida di interesse internazionale”, “altra area naturale protetta”, “area di reperimento terrestre”, “area di reperimento marine”.
+AreaProtetta.CETS è booleano.
+AreaProtetta.CostoTicket>=0 (espressa in euro)
+
+Visitatore.NrTicket > 0.
+Visitatore.Tipologia, se c’è, può contenere solo i valori: “senior”, “bambini”, “gruppo scolastico”, “altro gruppo”.
+Visitatore.NumeroPersone c’è e vale un numero intero piu’ di 1 solo se Visitatore.Tipologia vale “gruppo scolastico” o “altro gruppo”.
+Visitatore.GiornoEntrata non può essere futuro alla data attuale e si indica nel formato come gg/mm/aaaa.
+Visitatore.OraEntrata si indica con il formato hh:mm:ss e non può essere piu’ grande all’orario attuale se Visitatore.GiornoEntrata è uguale alla data attuale.
+Visitatore.OraUscita si indica con il formato hh:mm:ss.
+Se Visitatore.OraUscita c’è, allora Visitatore.OraUscita>Visitatore.OraEntrata.
+Visitatore.OraUscita può esserci solo se c’è Visitatore.OraEntrata.
+Un visitatore senza un’ora di entata, non può partecipare a un tour, né valutare o percorrere un tragitto o visitare un’area protetta.
+Le occorrenze di Visitatore che percorrono un trgaitto, sono anche occorrenze che visitano la area protetta dove è contenuto il tragitto.
+Le occorrenze di Visitatore che valutano un tragitto con un feedback, sono anche occorrenze di Visitatore che hanno percorso lo stesso tragitto, o prenotato un tour in quel tragitto.
+Le occorrenze di Visitatore che valutano una guida con un feedback, sono anche occorrenze di Visitatore che hanno prenotato un tour che ha guidato la stessa guida.
+Le occorrenze di Visitatore che hanno partecipato a un tour, sono anche occorrenze che hanno prenotato il tour.
+Commento.Testo non deve essere vuoto oppure una serie di spazi.
+1<=Feedback.NumeroStelline<=5
+
+Alloggio.CETS è booleano.
+Alloggio.OspitareGruppi è booleano.
+Almeno uno dei contatti di Alloggio deve essere registrato nel database.
+Nei contatti di Alloggio, se Telefono c’è, allora è un numero di 10 cifre.
+Nei contatti di Alloggio, se Email c’è, è composto da stringa+@+email provider.
+
+Risposta, attributo dell’associazione Risposto, se c’è, è un valore booleano.
+RichiestaPrenotazione.DataOra <= RichiestaPrenotazione.DataInizioSoggiorno
+RichiestaPrenotazione.DataInizioSoggiorno < RichiestaPrenotazione.DataFineSoggiorno
+
+prenotato.CostoTicketTour>0 (espressa in euro)
+Le occorrenze di Guida che guidano un tour, sono occorrenze di Guida che sono abilitate per Tragitto dove si svolge il tour.
+Le occorrenze di Guide Disponibili non sono occorrenze che partecipano nell’associazione “guidato” con Tour Correnti.
+Una guida non è disponibile se è assegnata ad un Tour di stato “corrente”.
+Per le occorrenza di Visitatore che partecipano nell’associazione prenotato con un tour, Visitatore.OraEntrata<Tour.OraInizio e Visitatore.GiornoEntrata=Tour.Data 
+
+Tour.Data è scritto nel formato gg/mm/aaaa.
+Tour.OraInizio e TourRealePassato.OraFine sono scritti nel formato hh:mm:ss.
+TourCorrente.Data deve essere uguale alla data attuale.
+TourCorrente.OraInizio deve essere minore dell’ora attuale.
+Il numero di occorrenze dell’associazione “prenotato” è minore o uguale a Tour.MaxPersone.
+Il numero di occorrenze dell’associazione “partecipato” è minore o uguale al numero di occorrenze dell’associazione “prenotato”.
+Tour.OraInizio<TourRealePassato.OraFine
+Di derivazione:
+Tragitto.MediaFeedback si ottiene facendo la divisione tra la somma del NumeroStelline di tutti i FeedbackPerTragitto e il numero di occorrenze di FeedbackPerTragitto.
+Tragitto.NrGuideAbilitate è il numero di occorrenze dell’associazione “abilitata” dove partecipa anche lo stesso Tragitto.
+Tragitto.NrGuideDisponibili è il numero di occorrenze dell’associazione “abilitata” dove partecipa anche lo stesso Tragitto, con GuidaDisponibile.
+Guida.FeedbackMedia si ottiene facendo la divisione tra la somma del NumeroStelline di tutti i FeedbackPerGuida e il numero di occorrenze di FeedbackPerGuida.
+
+Progettazione Logica
+2.1 Tavola dei Volumi
+Concetto	Tipo	Volume	Motivazione
+AreaProtetta	E	900	Ipotetizziamo ci siano 900 aree protette registrate
+Alloggio	E	20.000	Vicino alle aree protette più grandi ci sono più alloggi, ipotetizziamo circa 30, mentre attorno a molto altre più piccole ci sono 2 o meno. Mediamente ipotetizziamo 20000 alloggi
+Tragitto	E	13.500	Ipotetizziamo 15 tragitti mediamente per area protetta (alcune ne hanno 30, altre ne hanno 15 o 2), quindi 13500 in totale
+Visitatore	E	50.000.000	Ipotetizziamo circa 50.000.000 di visitatori 
+User	E	7.500.000	Ipotetizziamo che la maggior parte dei visitatori non ha bisogno di un alloggio. In più, non tutte le presenze sono uniche (una persona può visitare l’area più volte), quindi solo il 15% vuole prenotare
+RichiestaPrenotazione	E	13.000.000	Supponiamo ci siano il 2% degli user che non hanno ancora prenotato, il 80% che ha prenotato solo una volta e il resto che hanno prenotato più volte, circa 4
+Feedback	E	12.500.000	Ipotetizziamo che circa 25% dei visitatori vogliono lasciare un feedback per la loro visita
+FeedbackPerTragitto	E	10.000.000	Ipotetizziamo l’80% dei feedback sono per i tragitti
+FeedbackPerGuida	E	2.500.000	Ipotetizziamo l’20% dei feedback sono per le guide
+Commento	E	2.500.000	Ipotetizziamo che circa il 25% dei feedback per i tragitti hanno anche un commento scritto
+Guida	E	40.000
+	Ogni tragitto ha una lista di guide per esso abilitato, supponiamo mediamente 4. Abbiamo un totale di 13500 tragitti, quindi un totale di 54000 guide, ma più tragitti possono avere la stessa guida, quindi supponiamo di avere 40000 guide
+GuidaDisponibile	E	10.000	Supponiamo circa 1 guida per tragitto rimanga disponibile in un dato momento
+Tour	E	1.500.000	Supponiamo siano prenotati in totale circa 100 tour per tragitto
+TourReale	E	1.200.000	Supponiamo siano stati effettuati 80 tour per tragitto
+TourPassato	E	1.199.500	Il totale dei tour reali meno i 500 TourCorrenti
+TourCorrente	E	500	Suppponiamo ci siano dei tour che si stanno svolgendo in circa 500 tragitti correntemente
+visitato	A	50.000.000	Visitatore entra nella relazione con cardinalità (1,1), quindi ci saranno tante occorrenze dell’associazione quante dell’entità Visitatore
+registrato	A	6.000.000	Supponiamo siano più del numero di User siccome è possibile che diversi visitatori nel sistema siano la stessa persona, quindi abbiano un solo user. Il user appare nell’associazione con diversi Visitatori
+mandato	A	13.000.000	RichiestaPrenotazione entra nell’associazione con cardinalità (1,1)
+risposto	A	13.000.000	RichiestaPrenotazione entra nell’associazione con cardinalità (1,1)
+vicino	A	22.000	Supponiamo che il 95% degli alloggi siano vicino a una sola area protetta, il 5% vicino a 3
+valutato	A	12.500.000	Feedback entra nell’associazione con cardinalità (1,1)
+scritto	A	2.500.000	Commento entra nell’associazione con cardinalità (1,1)
+valutatoTragitto	A	10.000.000	FeedbackPerTragitto entra nell’associazione con cardinalità (1,1)
+valutataGuida		2.500.000	FeedbackPerGuida entra nell’associazione con cardinalità (1,1)
+letto	A	2.500.000	Commento entra nell’associazione con cardinalità (1,1)
+contenuto	A	13.500	Tragitto entra nell’associazione con cardinalità (1,1)
+percorso	A	90.000.000	Supponiamo l’50% dei visitatori percorre 3 tragitti, il 30% percorre 1, il resto nessuno (siccome alcune aree non hanno tragitti disponibili)
+occorrenza	A	1.200.000	TourReale entra nell’associazione con cardinalità (1,1)
+prenotato	A	30.000.000	Ipotetizziamo alcuni visitatori scelgono di non presentarsi per lo tour
+partecipato	A	25.000.000	Ipotetizziamo alcuni visitatori scelgono di non presentarsi per lo tour
+abilitata	A	54.000	Ogni tragitto ha una lista di guide per esso abilitato, supponiamo mediamente 4
+svolto	A	1.500.000	Tour entra nell’associazione con cardinalità (1,1)
+assegnata	A	1.500.000	Tour entra nell’associazione con cardinalità (1,1)
+
+
+2.2 Tavola delle Operazioni
+Operazione	Descrizione	Tipo	Frequenza
+1	Registrazione nuovo visitatore con la relativa area protetta	I	41.000/gg
+2	Stampare tutti i tragitti che percorre un visitatore	I	10.000/gg
+3	Statistiche visitatori mensili di un area protetta	B	1/mese
+4	Stampare il numero dei tragitti in area protetta	I	1000/gg
+5	Cercare le aree protette più visitate	B	1/settimana
+6	Ricercare le aree protette di una regione	I	5000/gg
+7	Stampare il numero di guide abilitate per un dato tragitto	I	5000/gg
+8	Stampare il numero di guide disponibili per ogni tragitto	B	5/gg
+9	Calcolare la valutazione media di ogni tragitto	B	1/gg
+10	Registrare nuovo tour	I	300/gg
+11	Prenotare un tour	I	6.000/gg
+12	Stampare tour passati/controllare archivio	B	2/anno
+13	Aggiornamento stato di un tour	B	5/gg
+14	Registrazione di una nuova guida	I	10/gg
+15	Stampare tutte le guide disponibili	B	20/gg
+16	Registrazione nuova richiesta di prenotazione	I	33.000/gg
+17	Stampare gli alloggi vicini ad una area protetta	I	10.000/gg
+18	Cancellare una prenotazione dell’alloggio	I	100/mese
+19	Aggiungere nuovo servizio ad un alloggio	I	2/mese
+20	Registrare un nuovo feedback per un tragitto	I	1000/gg
+21	Aggiungere un commento al feedback di un tragitto	I	250/gg
+
+
+2.3 Ristrutturazione dello schema E-R
+2.3.1 Analisi delle ridondanze
+Le ridondanze nel testo si verificano nel:
+o	Attributo NrGuideAbilitate, NrGuideDisponibili, MediaFeedback nell’entità Tragitto
+o	Attributo FeedBackMedio nell’entità Guida
+o	Il ciclo presente in “percorso” tra Visitatore e Tragitto
+Analizziamo NrGuideAbilitate.
+Scegliamo le operazioni “Registrare nuova guida” e “stampare il numero delle guide abilitate di un tragitto”
+7	Stampare il numero di guide abilitate per un dato tragitto	I	5000/gg
+14	Registrazione di una nuova guida	I	10/gg
+b
+Tragitto	E	13.500
+Guida	E	40.000
+
+GuidaDisponibile	E	10.000
+abilitata	A	54.000
+
+Operazione 7: stampare il numero delle guide abilitate di un tragitto
+Tavola degli accessi; senza ridondanza:
+Concetto	Costrutto	Accessi	Tipo
+Tragitto	E	1	R
+abilitata	A	54000/13500=4	R
+
+Senza ridondanza, eseguiamo l’quivalente di circa 5 accessi di lettura.
+
+Tavola degli accessi; con ridondanza:
+Concetto	Costrutto	Accessi	Tipo
+Tragitto	E	1	R
+
+Con ridondanza, eseguiamo l’equivalente di 1 accesso di lettura.
+Operazione 14: Registrare nuova guida
+Tavola degli accessi; senza ridondanza:
+Concetto	Costrutto	Accessi	Tipo
+Guida	E	1	W
+abilitata	A	54000/40000=1.35	W
+Disponibile	E	1	W
+
+Senza ridondanza, eseguiamo l’equivalente di circa 7 accessi di lettura.
+
+Tavola degli accessi; con ridondanza:
+Concetto	Costrutto	Accessi	Tipo
+Guida	E	1	W
+abilitata	A	54000/40000=1.35	W
+Disponibile	E	1	W
+Tragitto	E	1.35	R
+Tragitto	E	1.35	W
+
+Con ridondanza, eseguiamo l’equivalente di circa 11 accessi di lettura.
+
+
+COSTI:
+Assumendo di utilizzare 2 byte per memorizzare il numero di guide abilitate per ogni tragitto (circa 216 guide, un numero molto grande), occupiamo in totale 2*13500byte=27000byte, circa 27KB 
+	Senza ridondanza	Con ridondanza
+Spazio	0 byte	27KB 
+Tempo	5*5000+7*10=25000	1*5000+11*10=5000
+
+Con solo 27KB, il quale è uno spazio trascurabile, possiamo risparmiare l’equivalente di 20000 accessi di lettura. Questo calcolo ci porta a decidere che l’attributo ridondante deve essere mantenuto.
+
+2.3.2 Eliminazione delle generalizzazioni
+Nello schema ci sono tre generalizzazioni presenti.
+Su Feedback: di tipo totale ed esclusiva.
+Su Tour: totale ed esclusiva.
+Su Guida: paziale ed esclusiva.
+TOUR:
+La scelta eseguita per tour è l’accorpamento dei figli della generalizzazione nel genitore. Aggiungiamo un attributo “tipo” all’entità tour, i valori di cui possono essere o “corrente”, o “passato”. OraFine sarà un attributo con la cardinalita (0,1). Potrà avere un valore non nullo solo quando tipo=passato.
+GUIDA:
+La scelta eseguita per guida è l’accorpamento dei figli della generalizzazione nel genitore. Aggiungiamo un attributo “tipo” all’entità guida, i valori di cui possono essere o “disponibile” o null.
+FEEDBACK:
+La scelta eseguita per tour è l’accorpamento del genitore nelle entità figlie, siccome le operazioni fanno ampiamente distinzione tra le entità figlie.
+
+2.3.3. Eventuale partizionamento/accorpamento di entità e associazioni (con motivazione delle scelte effettuate)
+Accorpiamo l’entità TourReale a Tour, siccome le transazioni che accedono a istanze di TourReale necessitano sempre di informazioni relative anche al Tour.
+2.3.4. Eventuale eliminazione degli attributi composti e degli attributi multivalore
+Gli attributi composti presenti nello schema ER sono: Contatti e Indirizzo nell’entità Alloggio; Notizia di AreaProtetta.
+Gli attibuti multivalore presenti sono:
+In Alloggio: Servizio, Trattamento, ImpegnoEcologico
+In Area Protetta: Provvedimento, Notizia
+In Guida: Licenza, CalendarioDisponibilita
+2.3.5. Eventuale scelta degli identificatori principali (con motivazione delle scelte effettuate)
+L’identificatore di Tour è complesso e l’entità Tour partecipa in molteplici operazioni. È ritenuto necessario, in assenza anche di altri possibili identificatori da attributi già presenti, di introdurre un nuovo attributo “CodiceTour” da usare come identificatore surrogato. (Data,Ora,Tragitto) rimane unico per ogni tour.
+L’identificatore di Tragitto è complesso e l’entità Tragitto partecipa in molteplici operazioni. È ritenuto necessario di introdurre un nuovo attributo “CodiceTragitto” da usare come identificatore surrogato. (PuntoPartenza, AreaProtetta) rimane unico per ogni tragitto.
+L’identificatore naturale di Guida, ovvero il CodiceFiscale è poco efficiente siccome una stringa lunga. Introduciamo anche per questa entità l’attributo “CodiceGuida” che farà da identificatore surrogato. Il codice fiscale di una guida rimane unico.
+L’identificatore di Alloggio è molto complesso. È ritenuto necessario, in assenza anche di altri possibili identificatori da attributi già presenti, di introdurre un nuovo attributo “CodiceAlloggio” da usare come identificatore surrogato. (Via,NrCivico,Citta,Stato) rimane unico per ogni alloggio.
+Lo stesso ragionamento si segue per Visitatore, FeedBackPerTragitto, FeedBackPerGuida, aggiungendo rispettivamente gli attributi identificatori CodiceVisitatore, CodiceFT, CodiceFG. Gli insiemi di attributi che erano identificatori, ora rimangono solo unici.
+2.4. Schema E-R ristrutturato + business rules
+ 
+Business Rules:
+
+Di integrità:
+AreaProtetta.SuperficieTerrestre >= 0.
+AreaProtetta. SuperficieMarina >= 0.
+AreaProtetta.kmCosta >= 0.
+AreaProtetta.kmCosta è espressa in km.
+AreaProtetta.Tipologia può contenere solo i valori: “parco nazionale”, “parco naturale regionale”, “parco naturale interregionale”, “riserva naturale”, “zona umida di interesse internazionale”, “altra area naturale protetta”, “area di reperimento terrestre”, “area di reperimento marine”.
+AreaProtetta.CETS è booleano.
+AreaProtetta.CostoTicket>=0 (espressa in euro)
+
+Visitatore.NrTicket > 0.
+Visitatore.Tipologia, se c’è, può contenere solo i valori: “senior”, “bambini”, “gruppo scolastico”, “altro gruppo”.
+Visitatore.NumeroPersone c’è e vale un numero intero più di 1 solo se Visitatore.Tipologia vale “gruppo scolastico” o “altro gruppo”.
+Visitatore.GiornoEntrata non può essere futuro alla data attuale e si indica nel formato come gg/mm/aaaa.
+Visitatore.OraEntrata si indica con il formato hh:mm:ss e non può essere più grande all’orario attuale se Visitatore.GiornoEntrata è uguale alla data attuale.
+Visitatore.OraUscita si indica con il formato hh:mm:ss.
+Se Visitatore.OraUscita c’è, allora Visitatore.OraUscita>Visitatore.OraEntrata.
+Visitatore.OraUscita può esserci solo se c’è Visitatore.OraEntrata.
+Un visitatore senza un’ora di entata, non può partecipare a un tour, né valutare o percorrere un tragitto o visitare un’area protetta.
+Le occorrenze di Visitatore che percorrono un tragitto, sono anche occorrenze che visitano la area protetta dove è contenuto il tragitto.
+Le occorrenze di Visitatore che valutano un tragitto con un feedback, sono anche occorrenze di Visitatore che hanno percorso lo stesso tragitto, o prenotato e partecipato a un tour in quel tragitto.
+Le occorrenze di Visitatore che valutano una guida con un feedback, sono anche occorrenze di Visitatore che hanno prenotato un tour che ha guidato la stessa guida.
+Le occorrenze di Visitatore che hanno partecipato a un tour, sono anche occorrenze che hanno prenotato il tour.
+
+Commento.Testo non deve essere vuoto oppure una serie di spazi.
+1<=FeedbackPerTragitto.NumeroStelline<=5
+1<=FeedbackPerGuida.NumeroStelline<=5
+
+Alloggio.CETS è booleano.
+Alloggio.OspitareGruppi è booleano.
+Almeno uno dei contatti di Alloggio deve essere registrato nel database.
+Nei contatti di Alloggio, se Telefono c’è, allora è un numero di 10 cifre.
+Nei contatti di Alloggio, se Email c’è, è composto da stringa+@+email provider.
+
+Risposta, attributo dell’associazione Risposto, se c’è, è un valore booleano.
+RichiestaPrenotazione.DataOra <= RichiestaPrenotazione.DataInizioSoggiorno
+RichiestaPrenotazione.DataInizioSoggiorno < RichiestaPrenotazione.DataFineSoggiorno
+
+prenotato.CostoTicketTour>0 (espressa in euro)
+
+Le occorrenze di Guida che guidano un tour, sono occorrenze di Guida che sono abilitate per Tragitto dove si svolge il tour.
+Lo stato di un guida, se c’è, può essere solo “disponibile”.
+Una guida non è disponibile se è assegnata ad un Tour di stato “corrente”.
+Le occorrenze di Guide il cui stato c’è, non sono occorrenze che partecipano nell’associazione “guidato” con Tour con stato “corrente”.
+Per le occorrenza di Visitatore che partecipano nell’associazione prenotato con un tour, Visitatore.OraEntrata<Tour.OraInizio e Visitatore.GiornoEntrata=Tour.Data 
+
+Tour.Data è scritto nel formato gg/mm/aaaa.
+Tour.OraInizio e Tour.OraFine sono scritti nel formato hh:mm:ss.
+Tour.Stato può contenere solo i valori “passato”, “corrente”, “futuro”.
+Tour.Data di un tour con stato “corrente” deve essere uguale alla data attuale.
+Tour.OraInizio di un tour con stato “corrente” deve essere minore dell’ora attuale.
+Tour.OraFine c’è solo se il tour è di stato “passato”.
+Tour.OraFine>Tour.OraInizio
+Il numero di occorrenze dell’associazione “prenotato” è minore o uguale a Tour.MaxPersone.
+Il numero di occorrenze dell’associazione “partecipato” è minore o uguale al numero di occorrenze dell’associazione “prenotato”.
+
+(Data,Ora,Tragitto) è unico per ogni tour.
+(PuntoPartenza, AreaProtetta) è unico per ogni tragitto.
+CodiceFiscale è unico per ogni guida.
+(Via,NrCivico,Citta,Stato) è unico per ogni alloggio.
+(NrTicket, AreaProtetta) è unico per ogni visitatore.
+(Data, Ora, Visitatore) è unico per ogni FeedBackPerTragitto.
+(Data, Ora, Visitatore) è unico per ogni FeedBackPerGuida.
+Di derivazione:
+Tragitto.MediaFeedback si ottiene facendo la divisione tra la somma del NumeroStelline di tutti i FeedbackPerTragitto e il numero di occorrenze di FeedbackPerTragitto.
+Tragitto.NrGuideAbilitate è il numero di occorrenze dell’associazione “abilitata” dove partecipa anche lo stesso Tragitto.
+Tragitto.NrGuideDisponibili è il numero di occorrenze dell’associazione “abilitata” dove partecipa anche lo stesso Tragitto, con GuidaDisponibile.
+Guida.FeedbackMedia si ottiene facendo la divisione tra la somma del NumeroStelline di tutti i FeedbackPerGuida e il numero di occorrenze di FeedbackPerGuida.
+2.5. Schema relazionale (con indicazione dei vincoli di integrità referenziale)
+AreaProtetta(id, Nome, Regione, EnteGestore, SuperficieTerrestre, SuperficieMarina, kmCosta, CETS, Nota*, CostoTicket)
+Provvedimento(Testo, AreaProtetta)
+Notizia(CodiceNotizia, Data, Testo, Foto, AreaProtetta)
+Tragitto(CodiceTragitto, PuntoPartenza Segnaletica, ModoPercorrenza, TempoPercorrenza, LvlDifficolta, MediaFeedback, NrGuideAbilitate, NrGuideDisponibili, AreaProtetta)
+Tour(CodiceTour, OraInizio, Data, OraFine*, MaxPersone, Stato, Tragitto, Guida)
+Guida(CodiceGuida, CodiceFiscale, Stato*, FeedbackMedio)
+Calendario(Data, Ora)
+Disponibilita(Calendario, Guida)
+Licenza(Nome)
+Licenziato(Licenza, Guida)
+Abilitata(Guida,Tragitto)
+Visitatore(CodiceVisitatore, AreaProtetta, NrTicket, GiornoEntrata, OraEntrata*, OraUscita*, Tipologia*, NumeroPersone*, User*)
+User(Username, Password)
+RichiestaPrenotazione(User, Data, Ora, DataInizioSoggiorno, DataFineSoggiorno, NrPersone, Alloggio, Risposta*)
+Alloggio(CodiceAlloggio, Nome, Telefono*, Email*, Via, NrCivico, Citta, Stato, CETS, OspitareGruppi)
+Trattamento(Nome)
+Trattato(Trattamento, Alloggio)
+Servizio(Nome)
+Offerto(Servizio, Alloggio)
+ImpegnoEcologico(Nome)
+Promosso(ImpegnoEcologico, Alloggio)
+Prenotato(Visitatore, Tour, CostoTicketTour)
+Partecipato(Visitatore, Tour)
+
+FeedBackPerTragitto(CodiceFT, Visitatore, Data, Ora, NumeroStelline, Tragitto)
+FeedBackPerGuida(CodiceGT, Visitatore, Data, Ora, NumeroStelline, Guida)
+Commento(FeedBackPerTragitto, Testo, AreaProtetta)
+Vicino(AreaProtetta, Alloggio)
+Percorso(Visitatore, Tragitto)
+
+Vincoli di integrità referenziale:
+	Provvedimento(AreaProtetta) referenzia AreaProtetta(id)
+	Notizia(AreaProtetta) referenzia AreaProtetta(id)
+Tragitto(AreaProtetta) referenzia AreaProtetta(id)
+Tour(Tragitto) referenzia Tragitto(CodiceTragitto)
+	Tour(Guida) referenzia Guida(CodiceGuida)
+ 	Disponibilita(Calendario) referenzia Calendario(Data,Ora)
+              Disponibilita(Guida) referenzia Guida(CodiceGuida)
+	Licenziato(Licenza) referenzia Licenza(Nome)
+	Licenziato(Guida) referenzia Guida(CodiceGuida)
+	Abilitata(Guida) referenzia Guida(CodiceGuida)
+	Abilitata(Tragitto) referenzia Tragitto(CodiceTragitto)
+	Visitatore(User) referenzia User(username)
+	Visitatore(AreaProtetta) referenzia AreaProtetta(id)
+	RichiestaPrenotazione(User) referenzia User(username)
+	RichiestaPrenotazione(Alloggio) referenzia Alloggio(CodiceAlloggio)
+Trattato(Alloggio) referenzia Alloggio(CodiceAlloggio)
+Trattato(Trattamento) referenzia Trattamento(Nome)
+ 	Offerto(Servizio) referenzia Servizio(Nome)
+	Offerto(Alloggio) referenzia Alloggio(CodiceAlloggio)
+	Promosso(ImpegnoEcologico) referenzia ImpegnoEcologico(Nome)
+	Promosso(Alloggio) referenzia Alloggio(CodiceAlloggio)
+	Prenotato(Visitatore) referenzia Visitatore(CodiceVisitatore)
+	Prenotato(Tour) referenzia Tour(CodiceTour)
+	Partecipato(Visitatore) referenzia Visitatore(CodiceVisitatore)
+	Partecipato(Tour) referenzia Tour(CodiceTour)
+	FeedBackPerTragitto(Visitatore) referenzia Visitatore(CodiceVisitatore)
+	FeedBackPerTragitto(Tragitto) referenzia Tragitto(CodiceTragitto)
+	FeedBackPerGuida(Visitatore) referenzia Visitatore(CodiceVisitatore)
+	FeedBackPerGuida(Guida) referenzia Guida(CodiceGuida)
+	Commento(FeedBackPerTragitto) referenzia FeedBackPerTragitto(CodiceFT)
+Commento(AreaProtetta) referenzia AreaProtetta(id)
+	Vicino(AreaProtetta) referenzia AreaProtetta(id)
+	Vicino(Alloggio) referenzia Alloggio(CodiceAlloggio)
+	Percorso(Visitatore) referenzia Visitatore(CodiceVisitatore)
+	Percorso(Tragitto) referenzia Tragitto(CodiceTragitto)
+Commento(FeedBackPerTragitto) dev’essere unico.
+Implementazione 
+3.1 DDL di Creazione dei Database
+begin;
+
+drop table if exists Provvedimento;
+drop table if exists Notizia;
+drop table if exists Calendario;
+drop table if exists Licenza;
+drop table if exists Abilitata;
+drop table if exists RichiestaPrenotazione;
+drop table if exists Trattamento;
+drop table if exists Servizio;
+drop table if exists ImpegnoEcologico;
+drop table if exists Prenotato;
+drop table if exists Partecipato;
+drop table if exists Vicino;
+drop table if exists Percorso;
+drop table if exists Alloggio;
+drop table if exists Commento;
+drop table if exists FeedBackPerTragitto;
+drop table if exists FeedBackPerGuida;
+drop table if exists Visitatore;
+drop table if exists UserOnline;
+drop table if exists Tour;
+drop table if exists Guida;
+drop table if exists Tragitto;
+drop table if exists AreaProtetta;
+
+drop sequence if exists notiziasequenza;
+drop sequence if exists tragittosequenza;
+drop sequence if exists guidasequenza;
+drop sequence if exists toursequenza;
+drop sequence if exists visitatoresequenza;
+drop sequence if exists alloggiosequenza;
+drop sequence if exists FPTsequenza;
+drop sequence if exists FPGsequenza;
+
+CREATE TABLE AreaProtetta (
+    id INT PRIMARY KEY,
+    Nome VARCHAR(255) NOT NULL,
+    Regione VARCHAR(100) NOT NULL,
+    EnteGestore VARCHAR(255) NOT NULL,
+    SuperficieTerrestre DECIMAL(10,2) NOT NULL,
+    SuperficieMarina DECIMAL(10,2) NOT NULL,
+    kmCosta DECIMAL(10,2) NOT NULL,
+    CETS BOOLEAN NOT NULL,
+    Nota TEXT,
+    CostoTicket DECIMAL(8,2)
+);
+
+CREATE TABLE Provvedimento (
+    Testo TEXT PRIMARY KEY,
+    AreaProtetta INT NOT NULL,
+    FOREIGN KEY (AreaProtetta) REFERENCES AreaProtetta(id) ON DELETE CASCADE
+);
+
+CREATE SEQUENCE NotiziaSequenza
+INCREMENT BY 1 START 100;
+
+CREATE TABLE Notizia (
+    CodiceNotizia INTEGER DEFAULT nextval('NotiziaSequenza') PRIMARY KEY,
+    Data DATE NOT NULL,
+    Testo TEXT NOT NULL,
+    Foto VARCHAR(100) NOT NULL,
+    AreaProtetta INT NOT NULL,
+    FOREIGN KEY (AreaProtetta) REFERENCES AreaProtetta(id) ON DELETE CASCADE
+);
+
+CREATE SEQUENCE TragittoSequenza
+INCREMENT BY 1 START 10;
+
+CREATE TABLE Tragitto (
+    CodiceTragitto INTEGER DEFAULT nextval('TragittoSequenza') PRIMARY KEY,
+    PuntoPartenza VARCHAR(255) NOT NULL,
+    Segnaletica VARCHAR(255) NOT NULL,
+    ModoPercorrenza VARCHAR(100) NOT NULL,
+    TempoPercorrenza TIME NOT NULL,
+    LvlDifficolta VARCHAR(50) NOT NULL,
+    MediaFeedback DECIMAL(3,2) NOT NULL,
+    NrGuideAbilitate INT NOT NULL,
+    NrGuideDisponibili INT NOT NULL,
+    AreaProtetta INT NOT NULL,
+    FOREIGN KEY (AreaProtetta) REFERENCES AreaProtetta(id) ON DELETE CASCADE
+);
+
+CREATE SEQUENCE GuidaSequenza
+INCREMENT BY 1 START 200;
+
+CREATE TABLE Guida (
+    CodiceGuida INTEGER DEFAULT nextval('GuidaSequenza') PRIMARY KEY,
+    CodiceFiscale VARCHAR(16) NOT NULL UNIQUE,
+    FeedbackMedio DECIMAL(3,2) NOT NULL,
+    Stato VARCHAR(11)
+);
+
+CREATE SEQUENCE TourSequenza
+INCREMENT BY 1 START 300;
+
+CREATE TABLE Tour (
+    CodiceTour INTEGER DEFAULT nextval('TourSequenza') PRIMARY KEY,
+    OraInizio TIME NOT NULL,
+    Data DATE NOT NULL,
+    OraFine TIME,
+    MaxPersone INT NOT NULL,
+	Stato varchar(10) NOT NULL,
+    Tragitto INT NOT NULL,
+    Guida INT NOT NULL,
+    FOREIGN KEY (Tragitto) REFERENCES Tragitto(CodiceTragitto) ON DELETE CASCADE,
+    FOREIGN KEY (Guida) REFERENCES Guida(CodiceGuida) ON DELETE CASCADE
+);
+
+CREATE TABLE Calendario (
+    Data DATE NOT NULL,
+    Ora TIME NOT NULL,
+    PRIMARY KEY (Data, Ora)
+);
+
+CREATE TABLE Disponibilita (
+    CalendarioData DATE NOT NULL,
+   CalendarioOra TIME NOT NULL,
+   Guida INT NOT NULL,
+   PRIMARY KEY (CalendarioData, CalendarioOra, Guida),
+   FOREIGN KEY (CalendarioData, CalendarioOra) REFERENCES Calendario(Data, Ora) ON DELETE CASCADE,
+   FOREIGN KEY (Guida) REFERENCES Guida(CodiceGuida) ON DELETE CASCADE
+);
+
+CREATE TABLE Licenza (
+    Nome VARCHAR(50) PRIMARY KEY
+);
+
+CREATE TABLE Licenziato (
+    Licenza VARCHAR(50) NOT NULL,
+    Guida INT NOT NULL,
+    PRIMARY KEY (Licenza, Guida),
+    FOREIGN KEY (Guida) REFERENCES Guida(CodiceGuida) ON DELETE CASCADE,
+    FOREIGN KEY (Licenza) REFERENCES Licenza(Nome) ON DELETE CASCADE
+);
+
+
+CREATE TABLE Abilitata (
+    Guida INT NOT NULL,
+    Tragitto INT NOT NULL,
+    PRIMARY KEY (Guida, Tragitto),
+    FOREIGN KEY (Guida) REFERENCES Guida(CodiceGuida) ON DELETE CASCADE,
+    FOREIGN KEY (Tragitto) REFERENCES Tragitto(CodiceTragitto) ON DELETE CASCADE
+);
+
+CREATE TABLE UserOnline (
+    Username VARCHAR(50) PRIMARY KEY,
+    Password VARCHAR(100) NOT NULL
+);
+
+CREATE SEQUENCE VisitatoreSequenza
+INCREMENT BY 1 START 1;
+
+CREATE TABLE Visitatore (
+    CodiceVisitatore INTEGER DEFAULT nextval('VisitatoreSequenza') PRIMARY KEY,
+    AreaProtetta INT NOT NULL,
+    NrTicket INT NOT NULL,
+    GiornoEntrata DATE NOT NULL,
+    OraEntrata TIME,
+    OraUscita TIME,
+    Tipologia VARCHAR(100),
+    NumeroPersone INT,
+    UserOnline VARCHAR(50) NOT NULL,
+    FOREIGN KEY (UserOnline) REFERENCES UserOnline(Username) ON DELETE CASCADE,
+    FOREIGN KEY (AreaProtetta) REFERENCES AreaProtetta(id) ON DELETE CASCADE
+);
+
+CREATE TABLE Percorso (
+    Visitatore INT NOT NULL,
+    Tragitto INT NOT NULL,
+    PRIMARY KEY(Visitatore, Tragitto),
+    FOREIGN KEY (Tragitto) REFERENCES Tragitto(CodiceTragitto) ON DELETE CASCADE,
+    FOREIGN KEY (Visitatore) REFERENCES Visitatore(CodiceVisitatore) ON DELETE CASCADE
+);
+
+CREATE SEQUENCE AlloggioSequenza
+INCREMENT BY 1 START 500;
+
+CREATE TABLE Alloggio (
+    CodiceAlloggio INTEGER DEFAULT nextval('AlloggioSequenza') PRIMARY KEY,
+    Nome VARCHAR(255) NOT NULL,
+    Telefono VARCHAR(20),
+    Email VARCHAR(100),
+    Via VARCHAR(255) NOT NULL,
+    NrCivico VARCHAR(10) NOT NULL,
+    Citta VARCHAR(100) NOT NULL,
+    Stato VARCHAR(100) NOT NULL,
+    CETS BOOLEAN NOT NULL,
+    OspitareGruppi BOOLEAN NOT NULL
+);
+
+CREATE TABLE RichiestaPrenotazione (
+    UserOnline VARCHAR(50) NOT NULL,
+    Data DATE NOT NULL,
+    Ora TIME NOT NULL,
+    DataInizioSoggiorno DATE NOT NULL,
+    DataFineSoggiorno DATE NOT NULL,
+    NrPersone INT NOT NULL,
+    Alloggio INT NOT NULL,
+    Risposta BOOLEAN NULL,
+    PRIMARY KEY (UserOnline, Data, Ora),
+    FOREIGN KEY (UserOnline) REFERENCES UserOnline(Username) ON DELETE CASCADE,
+    FOREIGN KEY (Alloggio) REFERENCES Alloggio(CodiceAlloggio) ON DELETE CASCADE
+);
+
+CREATE TABLE Trattamento (
+    Nome VARCHAR(100) PRIMARY KEY
+);
+
+CREATE TABLE Trattato (
+    Trattamento VARCHAR(100) NOT NULL,
+    Alloggio INT NOT NULL,
+    PRIMARY KEY (Trattamento, Alloggio),
+    FOREIGN KEY ((Trattamento) REFERENCES Trattamento (Nome) ON DELETE CASCADE,
+    FOREIGN KEY (Alloggio) REFERENCES Alloggio(CodiceAlloggio) ON DELETE CASCADE
+);
+
+
+CREATE TABLE Servizio (
+    Nome VARCHAR(100) PRIMARY KEY
+);
+
+CREATE TABLE offerto (
+    Servizio VARCHAR(100) NOT NULL,
+    Alloggio INT NOT NULL,
+    PRIMARY KEY (Servizio, Alloggio),
+    FOREIGN KEY (Servizio) REFERENCES Servizio(Nome) ON DELETE CASCADE,
+    FOREIGN KEY (Alloggio) REFERENCES Alloggio(CodiceAlloggio) ON DELETE CASCADE
+);
+
+CREATE TABLE ImpegnoEcologico (
+    Nome VARCHAR(100) PRIMARY KEY
+);
+
+CREATE TABLE Promosso (
+    ImpegnoEcologico VARCHAR(100) NOT NULL,
+    Alloggio INT NOT NULL,
+    PRIMARY KEY (ImpegnoEcologico, Alloggio),
+    FOREIGN KEY (ImpegnoEcologico) REFERENCES ImpegnoEcologico (Nome) ON DELETE CASCADE,
+    FOREIGN KEY (Alloggio) REFERENCES Alloggio(CodiceAlloggio) ON DELETE CASCADE
+);
+
+CREATE TABLE Prenotato (
+    Visitatore INT NOT NULL,
+    Tour INT NOT NULL,
+    CostoTicketTour DECIMAL(8,2) NOT NULL,
+    PRIMARY KEY (Visitatore, Tour),
+    FOREIGN KEY (Visitatore) REFERENCES Visitatore(CodiceVisitatore) ON DELETE CASCADE,
+    FOREIGN KEY (Tour) REFERENCES Tour(CodiceTour) ON DELETE CASCADE
+);
+
+CREATE TABLE Partecipato (
+    Visitatore INT NOT NULL,
+    Tour INT NOT NULL,
+    PRIMARY KEY (Visitatore, Tour),
+    FOREIGN KEY (Visitatore) REFERENCES Visitatore(CodiceVisitatore) ON DELETE CASCADE,
+    FOREIGN KEY (Tour) REFERENCES Tour(CodiceTour) ON DELETE CASCADE
+);
+
+CREATE SEQUENCE FPTSequenza
+INCREMENT BY 1 START 900;
+
+CREATE TABLE FeedBackPerTragitto (
+    CodiceFT INTEGER DEFAULT nextval('FPTSequenza') PRIMARY KEY,
+    Visitatore INT NOT NULL,
+    Data DATE NOT NULL,
+    Ora TIME NOT NULL,
+    NumeroStelline INT NOT NULL,
+    Tragitto INT NOT NULL,
+    FOREIGN KEY (Visitatore) REFERENCES Visitatore(CodiceVisitatore) ON DELETE CASCADE,
+    FOREIGN KEY (Tragitto) REFERENCES Tragitto(CodiceTragitto) ON DELETE CASCADE
+);
+
+CREATE SEQUENCE FPGSequenza
+INCREMENT BY 1 START 800;
+
+CREATE TABLE FeedBackPerGuida (
+    CodiceGT INTEGER DEFAULT nextval('FPGSequenza') PRIMARY KEY,
+    Visitatore INT NOT NULL,
+    Data DATE NOT NULL,
+    Ora TIME NOT NULL,
+    NumeroStelline INT NOT NULL,
+    Guida INT NOT NULL,
+    FOREIGN KEY (Visitatore) REFERENCES Visitatore(CodiceVisitatore) ON DELETE CASCADE,
+    FOREIGN KEY (Guida) REFERENCES Guida(CodiceGuida) ON DELETE CASCADE
+);
+
+CREATE TABLE Commento (
+    FeedBackPerTragitto INT PRIMARY KEY,
+    Testo TEXT NOT NULL,
+    AreaProtetta INT NOT NULL,
+    FOREIGN KEY (FeedBackPerTragitto) REFERENCES FeedBackPerTragitto(CodiceFT) ON DELETE CASCADE,
+    FOREIGN KEY (AreaProtetta) REFERENCES AreaProtetta(id) ON DELETE CASCADE
+);
+
+CREATE TABLE Vicino (
+    AreaProtetta INT NOT NULL,
+    Alloggio INT NOT NULL,
+    PRIMARY KEY (AreaProtetta, Alloggio),
+    FOREIGN KEY (AreaProtetta) REFERENCES AreaProtetta(id) ON DELETE CASCADE,
+    FOREIGN KEY (Alloggio) REFERENCES Alloggio(CodiceAlloggio) ON DELETE CASCADE
+);
+
+commit;
+3.2. DML di popolamento di tutte le tabelle del database
+-- AreaProtetta
+INSERT INTO AreaProtetta VALUES 
+(1, 'Parco Nazionale Gran Paradiso', 'Valle d Aosta', 'Ente Parco GP', 703.00, 0.00, 0.00, TRUE, 'Primo parco nazionale italiano', 10.00),
+(2, 'Parco Nazionale del Gargano', 'Puglia', 'Ente Parco Gargano', 1180.00, 50.00, 20.00, TRUE, 'Comprende foresta Umbra', 8.50),
+(3, 'Parco Regionale dell Etna', 'Sicilia', 'Regione Sicilia', 580.00, 0.00, 0.00, FALSE, 'Attività vulcanica attiva', 7.00),
+(4, 'Area Marina Protetta di Portofino', 'Liguria', 'Ministero Ambiente', 15.00, 346.00, 30.00, TRUE, NULL, 12.00),
+(5, 'Parco delle Cinque Terre', 'Liguria', 'Ente Parco 5T', 386.00, 0.00, 18.00, TRUE, 'Sentieri panoramici', 9.00);
+
+-- Provvedimento
+INSERT INTO Provvedimento VALUES
+('Legge istitutiva 1/1935', 1),
+('Decreto Ministeriale 45/2001', 2),
+('Legge Regionale 5/1987', 3),
+('Decreto Direttoriale 12/2010', 4),
+('Legge 394/91', 5);
+
+-- Notizia
+INSERT INTO Notizia(Data, Testo, Foto, AreaProtetta) VALUES
+('2024-05-01', 'Nuovi percorsi aperti', 'foto1.jpg', 1),
+('2024-04-15', 'Evento per famiglie', 'foto2.jpg', 2),
+('2024-03-20', 'Restauro sentieri Etna', 'foto3.jpg', 3),
+('2024-05-10', 'Pulizia fondali marini', 'foto4.jpg', 4),
+('2024-06-01', 'Sagra del vino locale', 'foto5.jpg', 5);
+
+-- Tragitto
+INSERT INTO Tragitto(PuntoPartenza, Segnaletica, ModoPercorrenza, TempoPercorrenza, LvlDifficolta, MediaFeedBack, NrGuideAbilitate, NrGuideDisponibili, AreaProtetta) VALUES
+('Refugio Vittorio', 'Rossa', 'A piedi', '02:30:00', 'Medio', 4.5, 3, 2, 1),
+('Foresta Umbra', 'Verde', 'Bici', '01:45:00', 'Facile', 4.2, 4, 3, 2),
+('Crateri sommitali', 'Blu', 'A piedi', '03:15:00', 'Difficila', 4.8, 2, 1, 3),
+('Baia dei Turchi', 'Gialla', 'Kayak', '01:00:00', 'Facile', 4.6, 2, 1, 4),
+('Monterosso - Vernazza', 'Bianca', 'A piedi', '02:00:00', 'Medio', 4.7, 5, 4, 5);
+
+-- Guida
+INSERT INTO Guida(CodiceFiscale,FeedbackMedio, Stato) VALUES
+('RSSMRA85H15H501Z', 3.2, NULL), --null perché è attiva
+('BNCLRA90C50F205X', 4.0, 'disponibile'),
+('VRDLGU75E10C351U', 3.7, NULL),
+('LNZGPP95A01H501W', 4.4, NULL),
+('MRNTNS80A41F205J', 2.0, 'disponibile');
+
+-- Tour
+INSERT INTO Tour(OraInizio, Data, OraFine, MaxPersone, Stato, Tragitto, Guida) VALUES
+('09:00:00', '2025-06-10', '12:00:00', 15, 'passato', 10, 200),
+('14:00:00', '2025-07-02', NULL, 10, 'corrente', 11, 201),
+('08:30:00', '2025-06-15', '11:30:00', 8, 'passato', 12, 202),
+('10:00:00', '2025-06-18', '13:00:00', 12, 'passato', 13, 203),
+('11:00:00', '2025-06-20', '13:00:00', 20, 'passato', 14, 204),
+('11:00:00', '2025-08-20', '14:00:00', 20, 'futuro', 14, 204);;
+
+-- Calendario
+INSERT INTO Calendario VALUES
+('2025-06-10', '09:00:00'),
+('2025-06-12', '14:00:00'),
+('2025-06-15', '08:30:00'),
+('2025-06-18', '10:00:00'),
+('2025-06-20', '11:00:00');
+
+-- Disponibilita
+INSERT INTO Disponibilita VALUES
+('2025-06-10', '09:00:00', 200),
+('2025-06-12', '14:00:00', 201),
+('2025-06-15', '08:30:00', 202),
+('2025-06-18', '10:00:00', 203),
+('2025-06-20', '11:00:00', 204);
+
+-- Abilitata
+INSERT INTO Abilitata VALUES
+(200, 10),
+(201, 11),
+(202, 12),
+(203, 13),
+(204, 14);
+
+-- User
+INSERT INTO UserOnline VALUES
+('anna85', 'chtjcg,.2tm'),
+('luca90', 'xdyx8k;m'),
+('giulia77', 'kh,uvfji0'),
+('marco65', 'gj,lgvuk7i'),
+('elena72', 'xy6kryt.6');
+
+-- Visitatore
+INSERT INTO Visitatore(AreaProtetta, NrTicket, GiornoEntrata, OraEntrata, OraUscita, Tipologia, NumeroPersone, UserOnline) VALUES
+(5, 1001, '2025-06-10', '09:00:00', '12:00:00', 'Altro gruppo', 4, 'anna85'),
+(2, 1002, '2025-06-12', '14:00:00', NULL, 'Altro gruppo', 2, 'luca90'),
+(3, 1003, '2025-06-15', '08:30:00', '11:45:00', NULL, NULL, 'giulia77'),
+(1, 1007, '2025-06-18', '10:00:00', '13:00:00', 'Senior', NULL, 'marco65'),
+(5, 5205, '2025-06-20', '11:00:00', '13:00:00', 'bambino', NULL, 'elena72');
+
+-- Alloggio
+INSERT INTO Alloggio(Nome, Telefono, Email, Via, NrCivico, Citta, Stato, CETS, OspitareGruppi) VALUES
+('B&B Paradiso', '0123456789', 'info@paradiso.it', 'Via Roma', '10', 'Cogne', 'Italia', TRUE, TRUE),
+('Casa Etna', '0987654321', 'etna@bb.it', 'Via Vulcano', '22', 'Nicolosi', 'Italia', FALSE, FALSE),
+('Villa Mare', '0112233445', NULL, 'Lungomare', '7', 'Portofino', 'Italia', TRUE, TRUE),
+('Agriturismo Umbro', NULL, 'info@umbro.it', 'Strada Selva', '5', 'Vieste', 'Italia', TRUE, FALSE),
+('Hotel CinqueTerre', '0246859234', 'ct@hotel.it', 'Via dei Sentieri', '15', 'Monterosso', 'Italia', TRUE, TRUE);
+
+-- RichiestaPrenotazione
+INSERT INTO RichiestaPrenotazione VALUES
+('anna85', '2025-06-01', '10:00:00', '2025-06-10', '2025-06-12', 4, 500, TRUE),
+('luca90', '2025-05-30', '11:00:00', '2025-06-12', '2025-06-14', 2, 503, NULL),
+('giulia77', '2025-06-02', '15:00:00', '2025-06-15', '2025-06-16', 1, 501, TRUE),
+('marco65', '2025-06-03', '09:30:00', '2025-06-18', '2025-06-19', 1, 502, FALSE),
+('elena72', '2025-06-04', '12:00:00', '2025-06-20', '2025-06-22', 3, 504, FALSE);
+
+-- Trattamento
+INSERT INTO Trattamento VALUES
+('Mezza Pensione'),
+('Pensione Completa'),
+('Solo Colazione'),
+('Tutto Incluso');
+
+-- Trattato
+INSERT INTO Trattato VALUES
+('Mezza Pensione', 503),
+('Pensione Completa', 501),
+('Solo Colazione', 502),
+('Tutto Incluso', 504);
+
+-- Servizio
+INSERT INTO Servizio VALUES
+('WiFi'),
+('Parcheggio'),
+('Piscina'),
+('Servizio Navetta'),
+('Animali Ammessi');
+
+-- offerto
+INSERT INTO Offerto VALUES
+('WiFi', 500),
+('Parcheggio', 501),
+('Piscina', 502),
+('Servizio Navetta', 503),
+('Piscina', 503);
+
+-- ImpegnoEcologico
+INSERT INTO ImpegnoEcologico VALUES
+('Raccolta Differenziata'),
+('Pannelli Solari'),
+('Risparmio Idrico'),
+('Bioarchitettura');
+-- Prenotato
+INSERT INTO Prenotato VALUES
+(1, 300, 10.00),
+(2, 301, 8.50),
+(3, 302, 7.00),
+(4, 303, 12.00),
+(5, 304, 9.00); 
+
+-- promosso
+INSERT INTO promosso VALUES
+('Raccolta Differenziata', 500),
+('Pannelli Solari', 501),
+('Risparmio Idrico', 502),
+('Bioarchitettura', 503);
+
+
+-- Partecipato
+INSERT INTO Partecipato VALUES
+(1, 300),
+(3, 302),
+(4, 303),
+(5, 304),
+(2, 301);
+
+-- Percorso
+INSERT INTO Percorso VALUES
+(1, 10),
+(2, 11),
+(3, 12),
+(4, 13),
+(5, 14);
+
+-- FeedBackPerTragitto
+INSERT INTO FeedBackPerTragitto(Visitatore, Data, Ora, NumeroStelline, Tragitto) VALUES
+(1, '2025-06-10', '13:00:00', 5, 10),
+(2, '2025-06-12', '17:00:00', 4, 11),
+(3, '2025-06-15', '12:00:00', 5, 12),
+(4, '2025-06-18', '14:00:00', 4, 13),
+(5, '2025-06-20', '14:00:00', 5, 14);
+
+-- FeedBackPerGuida
+INSERT INTO FeedBackPerGuida(Visitatore, Data, Ora, NumeroStelline, Guida) VALUES
+(1, '2025-06-10', '13:00:00', 5, 200),
+(2, '2025-06-12', '17:00:00', 4, 201),
+(3, '2025-06-15', '12:00:00', 5, 202),
+(4, '2025-06-18', '14:00:00', 2, 203),
+(5, '2025-06-20', '14:00:00', 5, 204);
+
+-- Commento
+INSERT INTO Commento VALUES
+(900, 'Panorami mozzafiato!', 1),
+(901, 'Bel percorso in bici', 2),
+(902, 'Esperienza unica sull Etna', 3),
+(903, 'Mare bellissimo', 4),
+(904, 'Sentiero ben segnalato', 5);
+
+-- Vicino
+INSERT INTO Vicino VALUES
+(1, 500),
+(2, 503),
+(3, 501),
+(4, 502),
+(5, 504);
+
+-- Licenza
+INSERT INTO Licenza VALUES
+('istruttore outdoor'),
+('parco junior'),
+('speleologica'),
+('interprete naturalistico'),
+('subacquea');
+
+-- Licenziato
+INSERT INTO Licenziato VALUES
+('istruttore outdoor', 200),
+('parco junior', 201),
+('speleologica', 202),
+('interprete naturalistico', 203),
+('subacquea', 202);
+
+3.3. Operazione di cancellazione e modifica
+
+--Operazione di cancellazione:
+DELETE FROM AreaProtetta
+WHERE id = 1;
+
+--siccome si è usato cascade nella creazione delle tavole, l’eliminazione avviene e vengono cancellate tutte le righe delle tabelle esterne che referenziavano l’area protetta con id 1.
+
+
+--Operazione di somma:
+--stampa il totale di guide abilitate per il tragitto di codice 11 e quello di codice 14
+ SELECT sum(NrGuideAbilitate)
+ from tragitto
+ where tragitto.codiceTragitto=11 or tragitto.codiceTragitto=14
+
+/*Operazione di modifica dove cerco di cambiare il codice fiscale di una guida, in uno che esiste già nella tabella, quindi di un’altra guida*/
+UPDATE Guida
+SET CodiceFiscale = 'RSSMRA85H15H501Z'
+WHERE CodiceGuida = 201;
+
+--Operazione: Visualizzare il numero di tragitti di ciascuna area protetta (ordine crescente)
+select AP.Nome, count(T.CodiceTragitto)
+from AreaProtetta AP join Tragitto T on AP.id=T.AreaProtetta
+group by AP.Nome
+order by AP.Nome;
