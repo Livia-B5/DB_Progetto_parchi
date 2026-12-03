@@ -20,7 +20,7 @@ Include:
 - nuovo ERD,
 - business rules rivisti;
         
-**SQL**
+**Implementazione SQL**
 - creazione tabelle,
 - popolazione tabelle,
 - alcune query
