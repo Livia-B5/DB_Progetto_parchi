@@ -4,23 +4,22 @@
 
 
 Include:
-
-    1) progettazione concettuale
-        testo rivisto,
-        erd iniziale,
-        business rules;
+**Progettazione concettuale**
+- testo rivisto,
+- ERD iniziale,
+- business rules;
         
-    2) logica
-        tavola di volumi,
-        tavola delle operazioni,
-        analisi di ridondanze,
-        eliminazione generalizzazioni,
-        attributi composti, multivalori,
-        scelta identificatori,
-        nuovo ERD,
-        business rules;
+**Progettazione logica**
+- tavola di volumi,
+- tavola delle operazioni,
+- analisi di ridondanze,
+- eliminazione generalizzazioni,
+- attributi composti, multivalori,
+- scelta identificatori,
+- nuovo ERD,
+- business rules rivisti;
         
-    3) SQL
-        creazione tabelle,
-        popolazione tabelle,
-        alcune query
+**SQL**
+- creazione tabelle,
+- popolazione tabelle,
+- alcune query
